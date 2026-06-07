@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hugmom.back.mapper.MemberHugReminderMapper">
+
+    <resultMap id="BaseResultMap" type="com.hugmom.back.entity.MemberHugReminder">
+        <id column="id" property="id"/>
+        <result column="reminder_id" property="reminderId"/>
+        <result column="user_id" property="userId"/>
+        <result column="member_id" property="memberId"/>
+        <result column="member_nickname" property="memberNickname"/>
+        <result column="days_without_hug" property="daysWithoutHug"/>
+        <result column="reminder_content" property="reminderContent"/>
+        <result column="is_sent" property="isSent"/>
+        <result column="is_read" property="isRead"/>
+        <result column="send_time" property="sendTime"/>
+        <result column="read_time" property="readTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, reminder_id, user_id, member_id, member_nickname, days_without_hug,
+        reminder_content, is_sent, is_read, send_time, read_time, create_time, update_time
+    </sql>
+
+    <insert id="insert" parameterType="com.hugmom.back.entity.MemberHugReminder">
+        INSERT INTO hm_member_hug_reminder (
+            reminder_id, user_id, member_id, member_nickname, days_without_hug,
+            reminder_content, is_sent, is_read, send_time, create_time, update_time
+        ) VALUES (
+            #{reminderId}, #{userId}, #{memberId}, #{memberNickname}, #{daysWithoutHug},
+            #{reminderContent}, #{isSent}, #{isRead}, #{sendTime}, NOW(), NOW()
+        )
+    </insert>
+
+    <update id="update" parameterType="com.hugmom.back.entity.MemberHugReminder">
+        UPDATE hm_member_hug_reminder
+        SET is_sent = #{isSent},
+            is_read = #{isRead},
+            send_time = #{sendTime},
+            read_time = #{readTime},
+            update_time = NOW()
+        WHERE reminder_id = #{reminderId}
+    </update>
+
+    <select id="selectByReminderId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM hm_member_hug_reminder
+        WHERE reminder_id = #{reminderId}
+    </select>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM hm_member_hug_reminder
+        WHERE user_id = #{userId}
+        ORDER BY create_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <update id="markAsRead">
+        UPDATE hm_member_hug_reminder
+        SET is_read = 1, read_time = NOW(), update_time = NOW()
+        WHERE reminder_id = #{reminderId}
+    </update>
+
+    <select id="selectLatestByUserAndMember" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM hm_member_hug_reminder
+        WHERE user_id = #{userId} AND member_id = #{memberId}
+        ORDER BY create_time DESC
+        LIMIT 1
+    </select>
+
+</mapper>

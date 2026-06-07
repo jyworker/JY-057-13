@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hugmom.back.mapper.EmotionProfileMapper">
+
+    <resultMap id="BaseResultMap" type="com.hugmom.back.entity.EmotionProfile">
+        <id column="id" property="id"/>
+        <result column="profile_id" property="profileId"/>
+        <result column="user_id" property="userId"/>
+        <result column="total_hugs" property="totalHugs"/>
+        <result column="avg_hug_duration" property="avgHugDuration"/>
+        <result column="emotion_distribution" property="emotionDistribution"/>
+        <result column="time_distribution" property="timeDistribution"/>
+        <result column="emotion_trend" property="emotionTrend"/>
+        <result column="current_mood" property="currentMood"/>
+        <result column="low_period_days" property="lowPeriodDays"/>
+        <result column="is_low_period" property="isLowPeriod"/>
+        <result column="memorial_score" property="memorialScore"/>
+        <result column="need_memorial" property="needMemorial"/>
+        <result column="last_analyze_time" property="lastAnalyzeTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, profile_id, user_id, total_hugs, avg_hug_duration, emotion_distribution,
+        time_distribution, emotion_trend, current_mood, low_period_days, is_low_period,
+        memorial_score, need_memorial, last_analyze_time, create_time, update_time
+    </sql>
+
+    <insert id="insert" parameterType="com.hugmom.back.entity.EmotionProfile">
+        INSERT INTO hm_emotion_profile (
+            profile_id, user_id, total_hugs, avg_hug_duration, emotion_distribution,
+            time_distribution, emotion_trend, current_mood, low_period_days, is_low_period,
+            memorial_score, need_memorial, last_analyze_time, create_time, update_time
+        ) VALUES (
+            #{profileId}, #{userId}, #{totalHugs}, #{avgHugDuration}, #{emotionDistribution},
+            #{timeDistribution}, #{emotionTrend}, #{currentMood}, #{lowPeriodDays}, #{isLowPeriod},
+            #{memorialScore}, #{needMemorial}, #{lastAnalyzeTime}, NOW(), NOW()
+        )
+    </insert>
+
+    <update id="update" parameterType="com.hugmom.back.entity.EmotionProfile">
+        UPDATE hm_emotion_profile
+        SET total_hugs = #{totalHugs},
+            avg_hug_duration = #{avgHugDuration},
+            emotion_distribution = #{emotionDistribution},
+            time_distribution = #{timeDistribution},
+            emotion_trend = #{emotionTrend},
+            current_mood = #{currentMood},
+            low_period_days = #{lowPeriodDays},
+            is_low_period = #{isLowPeriod},
+            memorial_score = #{memorialScore},
+            need_memorial = #{needMemorial},
+            last_analyze_time = #{lastAnalyzeTime},
+            update_time = NOW()
+        WHERE profile_id = #{profileId}
+    </update>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM hm_emotion_profile
+        WHERE user_id = #{userId}
+    </select>
+
+    <select id="selectByProfileId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM hm_emotion_profile
+        WHERE profile_id = #{profileId}
+    </select>
+
+</mapper>

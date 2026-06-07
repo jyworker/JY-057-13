@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hugmom.back.mapper.EmotionPushRecordMapper">
+
+    <resultMap id="BaseResultMap" type="com.hugmom.back.entity.EmotionPushRecord">
+        <id column="id" property="id"/>
+        <result column="push_id" property="pushId"/>
+        <result column="user_id" property="userId"/>
+        <result column="push_type" property="pushType"/>
+        <result column="content" property="content"/>
+        <result column="emotion_tag" property="emotionTag"/>
+        <result column="is_read" property="isRead"/>
+        <result column="read_time" property="readTime"/>
+        <result column="push_time" property="pushTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, push_id, user_id, push_type, content, emotion_tag, is_read, read_time,
+        push_time, create_time, update_time
+    </sql>
+
+    <insert id="insert" parameterType="com.hugmom.back.entity.EmotionPushRecord">
+        INSERT INTO hm_emotion_push_record (
+            push_id, user_id, push_type, content, emotion_tag, is_read, push_time, create_time, update_time
+        ) VALUES (
+            #{pushId}, #{userId}, #{pushType}, #{content}, #{emotionTag}, #{isRead}, #{pushTime}, NOW(), NOW()
+        )
+    </insert>
+
+    <update id="update" parameterType="com.hugmom.back.entity.EmotionPushRecord">
+        UPDATE hm_emotion_push_record
+        SET is_read = #{isRead},
+            read_time = #{readTime},
+            update_time = NOW()
+        WHERE push_id = #{pushId}
+    </update>
+
+    <select id="selectByPushId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM hm_emotion_push_record
+        WHERE push_id = #{pushId}
+    </select>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM hm_emotion_push_record
+        WHERE user_id = #{userId}
+        ORDER BY push_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <update id="markAsRead">
+        UPDATE hm_emotion_push_record
+        SET is_read = 1, read_time = NOW(), update_time = NOW()
+        WHERE push_id = #{pushId}
+    </update>
+
+</mapper>

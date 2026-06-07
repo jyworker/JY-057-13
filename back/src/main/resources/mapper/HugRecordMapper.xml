@@ -49,4 +49,62 @@
         WHERE member_id = #{memberId}
     </select>
 
+    <!-- 根据用户ID查询所有拥抱记录 -->
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM hm_hug_record
+        WHERE user_id = #{userId}
+        ORDER BY timestamp DESC
+    </select>
+
+    <!-- 根据用户ID和时间范围查询拥抱记录 -->
+    <select id="selectByUserIdAndTimeRange" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM hm_hug_record
+        WHERE user_id = #{userId}
+          AND timestamp &gt;= #{startTime}
+          AND timestamp &lt;= #{endTime}
+        ORDER BY timestamp DESC
+    </select>
+
+    <!-- 统计用户各情感标签的数量 -->
+    <select id="selectEmotionDistribution" resultType="java.util.HashMap">
+        SELECT 
+            emotion AS emotion,
+            COUNT(*) AS count
+        FROM hm_hug_record
+        WHERE user_id = #{userId}
+          AND emotion IS NOT NULL
+        GROUP BY emotion
+        ORDER BY count DESC
+    </select>
+
+    <!-- 统计用户各时间段的拥抱数量 -->
+    <select id="selectTimeDistribution" resultType="java.util.HashMap">
+        SELECT 
+            CASE
+                WHEN HOUR(timestamp) BETWEEN 6 AND 11 THEN 'morning'
+                WHEN HOUR(timestamp) BETWEEN 12 AND 17 THEN 'afternoon'
+                WHEN HOUR(timestamp) BETWEEN 18 AND 21 THEN 'evening'
+                ELSE 'night'
+            END AS timePeriod,
+            COUNT(*) AS count
+        FROM hm_hug_record
+        WHERE user_id = #{userId}
+        GROUP BY timePeriod
+        ORDER BY count DESC
+    </select>
+
+    <!-- 按周统计用户的拥抱频率 -->
+    <select id="selectWeeklyHugCount" resultType="java.util.HashMap">
+        SELECT 
+            DATE_FORMAT(timestamp, '%Y-%u') AS week,
+            COUNT(*) AS count
+        FROM hm_hug_record
+        WHERE user_id = #{userId}
+          AND timestamp &gt;= DATE_SUB(NOW(), INTERVAL #{weeks} WEEK)
+        GROUP BY week
+        ORDER BY week DESC
+    </select>
+
 </mapper>
